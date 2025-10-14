@@ -31,7 +31,7 @@ Typical usage
 ...                                     dTdy=df['dTdy_K_per_m'])
 >>> out.head()
 
-Author: Chapter 3 Teaching Team
+Author: Kiran Bhaganagar
 License: MIT (for teaching/demo)
 """
 
