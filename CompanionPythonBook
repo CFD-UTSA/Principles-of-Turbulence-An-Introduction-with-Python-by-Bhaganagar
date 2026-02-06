@@ -1,0 +1,623 @@
+
+% =========================
+% Companion Notebook Intro
+% =========================
+
+\section*{Chapter II. Python Companion Notebook}
+
+
+A Python companion notebook accompanies this chapter and serves as an integral
+part of the learning experience. 
+ The Chapter~2 Python companion includes the following examples:
+\begin{itemize}
+  \item \textbf{Example 2.1:} Internal flows—from fuel lines to pipelines
+  \item \textbf{Example 2.2:} Thunderstorms—buoyancy and vertical wind shear
+  \item \textbf{Example 2.3:} Jet streams and east-west flight asymmetry
+  \item \textbf{Example 2.4:} Buoyant plumes—rocket exhaust, wildfire smoke, and volcanic eruptions
+  \item \textbf{Example 2.5:} Wake turbulence—birds in formation and wind turbines
+\end{itemize}
+
+Each example uses simplified models and synthetic data to highlight the relevant
+physics and scaling behavior, without introducing numerical complexity beyond the scope of this chapter.
+No prior experience with advanced numerical methods is required.
+Instructors may adapt the notebook problems for in-class activities, take-home assignments, or discussion-based learning, depending on the level and focus of
+the course.
+
+After working with the Notebook examples, work on the following.
+
+\section{Chapter 3: Companion Python Notebook}
+The companion Python notebook \emph{Scalar Mixing} is designed to operationalize the theory in this chapter by constructing a controlled synthetic dataset and applying it across eight focused demonstrations. The notebook mirrors the theoretical order of presentation: after restating learning goals and key equations, it generates a reproducible one-dimensional wall-normal profile that mimics channel-like turbulent scalar transport, and then evaluates standard diagnostic quantities (mean fields, variances, turbulent fluxes, eddy diffusivity, dissipation proxies, and characteristic time scales). Each example is intentionally compact and self-contained so that readers can verify definitions, closure relations, and qualitative trends without relying on external DNS or experimental datasets.
+
+% ===========================================
+% Notebook Architecture and Pedagogical Layout
+% ===========================================
+\subsection{Notebook Architecture and Pedagogical Layout}
+The notebook is organized into the following sections:
+
+\begin{enumerate}
+  \item \textbf{Learning Goals \& Roadmap:} A brief outline mapping each theoretical concept to a concrete computation or plot.
+  \item \textbf{Key Equations:} Restatement of the scalar transport relations.
+  \item \textbf{Synthetic Dataset Generation:} Definition of the spatial grid, mean profiles, and fluctuation fields; construction of derived quantities (gradients, fluxes, variances).
+  \item \textbf{Examples 1-8:} Each example is presented with a problem statement, a solution method (analytical/numerical steps referencing the synthetic fields), and expected results (qualitative trends and quantitative signatures to check).
+  \item \textbf{Diagnostics \& Consistency Checks:} Sanity checks (signs, monotonicity, boundary behavior), and internal cross-verification (e.g., flux/gradient consistency in eddy-diffusivity estimates).
+  \item \textbf{Reproducibility Notes:} Notes on parameter seeds and the ordering of computations so outputs are deterministic.
+\end{enumerate}
+
+This layout matches the didactic flow of the chapter: theory $\rightarrow$ definitions $\rightarrow$ controlled data $\rightarrow$ targeted demonstrations.
+
+% ===============================
+% Synthetic Dataset Description
+% ===============================
+\subsection{Synthetic Dataset Description}
+We consider a non-dimensional wall-normal coordinate $y\in[0,1]$ discretized on a uniform grid. The dataset emulates a channel-like configuration with gently varying thermophysical properties and a passive scalar $c$. Ensemble (or long-time) means are denoted by $\overline{(\cdot)}$, fluctuations by $(\cdot)'$
+
+\paragraph{Profiles and fields.} The following mean profiles are prescribed:
+\begin{equation}
+\overline{\rho}(y) = \rho_0 + \rho_1\, y, 
+\qquad
+\overline{T}(y) = T_0 + \Delta T\, y,
+\qquad
+\overline{c}(y) = c_0 + \Delta c\, y,
+\label{eq:mean-profiles}
+\end{equation}
+with small-to-moderate density variation and a monotone mean scalar gradient $\partial \overline{c}/\partial y = \Delta c$.
+
+Zero-mean, Gaussian-like synthetic fluctuations are generated for the wall-normal velocity $v'$ and scalar $c'$ with prescribed root-mean-squared (r.m.s.) levels and optional controlled correlation to produce a physically consistent turbulent scalar flux $\overline{v'c'}$. The Reynolds decomposition for a scalar is
+\begin{equation}
+c = \overline{c} + c',
+\qquad
+\overline{c'}=0,
+\label{eq:reynolds-decomp}
+\end{equation}
+
+\paragraph{Derived quantities.} The turbulent scalar flux and variance are computed as
+\begin{equation}
+\overline{v'c'}(y), 
+\qquad
+\overline{c'^2}(y),
+\label{eq:flux-variance}
+\end{equation}
+and an eddy-diffusivity estimate $K_t$ is formed via the down-gradient closure
+\begin{equation}
+\overline{v'c'} = -K_t \,\frac{\partial \overline{c}}{\partial y}
+\;\;\Rightarrow\;\;
+K_t = -\frac{\overline{v'c'}}{\partial \overline{c}/\partial y}.
+\label{eq:eddy-diffusivity}
+\end{equation}
+A standard variance budget proxy uses the production $P_c$ and a dissipation-like measure $\chi$,
+\begin{equation}
+P_c \;\equiv\; -\,\overline{v'c'}\,\frac{\partial \overline{c}}{\partial y},
+\qquad
+\chi \;\equiv\; 2D\,\overline{\nabla c' \cdot \nabla c'},
+\label{eq:variance-budget-terms}
+\end{equation}
+with $D$ a molecular diffusivity (constant in the synthetic dataset unless otherwise specified). In weakly compressible cases, Favre averages $\widetilde{(\cdot)}$ may replace Reynolds averages, but the dataset is constructed so that both are nearly coincident.
+
+% ==========================================================
+% Example Demonstrations Using the Synthetic Dataset (1-8)
+% ==========================================================
+\section{Example Demonstrations Using the Synthetic Dataset}
+
+\subsection{Example 1: Mean Fields, Turbulent Flux, Variance, and Eddy Diffusivity}
+\textbf{Problem Statement.} Given $\overline{c}(y)$ and synthetic fluctuations $\{v',c'\}$, interpret the signs and magnitudes of $\overline{v'c'}(y)$, $\overline{c'^2}(y)$, and the implied $K_t(y)$ from \eqref{eq:eddy-diffusivity}.
+
+\noindent\textbf{Solution Method.} Compute $\overline{v'c'}$ and $\overline{c'^2}$ directly from fluctuations, estimate $K_t$ via \eqref{eq:eddy-diffusivity}, and compare its wall-normal variation to the imposed mean gradient $\partial \overline{c}/\partial y$.
+
+\noindent\textbf{Expected Results.} For a positive mean gradient ($\partial \overline{c}/\partial y>0$), physically consistent down-gradient transport yields $\overline{v'c'}<0$ and $K_t>0$. Variance $\overline{c'^2}$ peaks away from strictly laminar or highly damped near-wall regions, and $K_t$ typically exhibits a broad interior maximum.
+
+\subsection{Example 2: Scalar Variance Production and Dissipation Proxy}
+\textbf{Problem Statement.} Using \eqref{eq:variance-budget-terms}, evaluate $P_c(y)$ and $\chi(y)$ and discuss their relative magnitudes and spatial organization.
+
+\noindent\textbf{Solution Method.} Form $P_c(y)$ from measured $\overline{v'c'}$ and the known gradient $\partial \overline{c}/\partial y$. Estimate $\chi(y)$ from synthetic scalar gradients $\nabla c'$.
+
+\noindent\textbf{Expected Results.} $P_c(y)$ is positive where down-gradient transport operates ($\overline{v'c'}\,\partial\overline{c}/\partial y<0$). The dissipation proxy $\chi(y)$ increases where fluctuation gradients intensify, often tracking regions of large $K_t$ and/or sharp mean gradients. A qualitative balance $P_c\sim \chi$ is observed in statistically stationary regions.
+
+\subsection{Example 3: Shear Mixing, Turbulent Schmidt Number, and Closure Consistency}
+\textbf{Problem Statement.} Assess the consistency of the eddy-diffusivity closure by relating $K_t$ to an eddy viscosity $\nu_t$ through a turbulent Schmidt number $Sc_t$.
+
+\noindent\textbf{Solution Method.} Suppose $\nu_t$ is modeled from a mixing-length or other shear-based closure. Define
+\begin{equation}
+Sc_t \;\equiv\; \frac{\nu_t}{K_t}.
+\label{eq:sct}
+\end{equation}
+Evaluate $Sc_t(y)$ and discuss its wall-normal variability and plausibility.
+
+\noindent\textbf{Expected Results.} $Sc_t(y)$ remains $\mathcal{O}(1)$ in most of the interior; near-wall damping of $\nu_t$ and $K_t$ can lead to deviations. The synthetic dataset is built so that $Sc_t$ does not exhibit unphysical extremes.
+
+\subsection{Example 4: One-Dimensional Scalar Diffusion Response}
+\textbf{Problem Statement.} Given an initial scalar perturbation superposed on $\overline{c}(y)$, analyze the temporal relaxation of $c(y,t)$ under molecular diffusion $D$ (no advection).
+
+\noindent\textbf{Solution Method.} Consider
+\begin{equation}
+\frac{\partial c}{\partial t} = D\,\frac{\partial^2 c}{\partial y^2},
+\qquad
+c(y,0)=\overline{c}(y)+\delta c(y),
+\label{eq:unsteady-diff}
+\end{equation}
+with homogeneous Neumann or Dirichlet end conditions as appropriate. Track the decay of $c'(y,t)$ and the variance $\overline{c'^2}(t)$.
+
+\noindent\textbf{Expected Results.} Exponential-like decay of modal content with rates $\propto D k^2$; variance decreases monotonically. This establishes a baseline against which turbulent transport effects are contrasted in other examples.
+
+\subsection{Example 5: Van Driest Damped Mixing-Length and Near-Wall Behavior}
+\textbf{Problem Statement.} Explore near-wall damping effects on turbulent transport using a Van Driest-type mixing length $\ell_m$ to infer $\nu_t$ and $K_t$.
+
+\noindent\textbf{Solution Method.} Let
+\begin{equation}
+\ell_m(y^+) \;=\; \kappa y^+ \left[1-\exp\!\left(-\frac{y^+}{A^+}\right)\right],
+\qquad
+\nu_t \;=\; \ell_m^2\,\left|\frac{d\overline{U}}{dy}\right|,
+\qquad
+K_t \;=\; \frac{\nu_t}{Sc_t},
+\label{eq:van-driest}
+\end{equation}
+where $\kappa$ is the von K\'arm\'an constant and $A^+$ a damping parameter. Use a synthetic $\overline{U}(y)$ and fixed $Sc_t$.
+
+\noindent\textbf{Expected Results.} $K_t$ vanishes at the wall and grows to an interior maximum; the damping term controls the near-wall growth rate. The resulting $K_t(y)$ is smoother and more physical near boundaries than undamped forms.
+
+\subsection{Example 6: Buoyancy--Shear Interaction and Gradient Richardson Number}
+\textbf{Problem Statement.} Investigate the modulation of scalar transport under weak stratification by examining the gradient Richardson number $Ri_g$.
+
+\noindent\textbf{Solution Method.} Define
+\begin{equation}
+Ri_g \;=\; \frac{N^2}{\left(\frac{d\overline{U}}{dy}\right)^2},
+\qquad
+N^2 \;\propto\; \frac{d\overline{\rho}}{dy},
+\label{eq:rig}
+\end{equation}
+in a Boussinesq-like setting. Discuss how positive (stable) versus negative (unstable) $N^2$ alters down-gradient flux magnitude and $K_t$.
+
+\noindent\textbf{Expected Results.} Stable stratification ($Ri_g>0$) suppresses turbulent transport (smaller $|\overline{v'c'}|$, smaller $K_t$); weak or unstable stratification enhances mixing. The synthetic profiles yield clean trends without secondary complications.
+
+\subsection{Example 7: Density-Driven (Gravity Current) Motifs in Passive Scalar Traces}
+\textbf{Problem Statement.} Use the scalar as a proxy for small density excess to reason about the qualitative imprint of gravity-current-like intrusions on $\overline{c}$ and $c'$ statistics.
+
+\noindent\textbf{Solution Method.} Consider a localized near-wall enrichment of $c$ and examine its implied buoyancy tendency. Assess qualitative changes in $\overline{c}(y)$ curvature and in $\overline{c'^2}(y)$ and $\overline{v'c'}(y)$.
+
+\noindent\textbf{Expected Results.} Enhanced near-wall scalar leads to steeper local gradients and larger variance near the source; if effective buoyancy is present (even weakly), transport is skewed in the direction of the gravity current, visible as asymmetric $\overline{v'c'}$ patterns.
+
+\subsection{Example 8: Mixing Time Scales from Variance and Dissipation}
+\textbf{Problem Statement.} Define scalar mixing time scales using variance and dissipation proxies, and compare to eddy-turnover estimates.
+
+\noindent\textbf{Solution Method.} Form the scalar time scale
+\begin{equation}
+\tau_c(y) \;\equiv\; \frac{\overline{c'^2}(y)}{\chi(y)},
+\label{eq:scalar-timescale}
+\end{equation}
+and compare to an eddy time scale $\tau_e\sim \ell/u'$ or its surrogate via $K_t \sim u'\ell$.
+
+\noindent\textbf{Expected Results.} $\tau_c$ is shortest where $\chi$ is large (intense small-scale activity) and longest in quiescent regions. Its wall-normal distribution is broadly consistent with the shape of $K_t(y)$ and the variance production $P_c(y)$, providing an internally consistent picture of mixing intensity across the layer.
+
+\subsection{Example NB 3.7: Wall-Aware Mixing Length and Closures for Rayleigh–Bénard Convection}
+\textbf{Problem Statement.} 
+In this example, we analyze turbulent transport in a vertically confined, thermally stratified shear layer bounded by two horizontal plates separated by a height $H$.  
+The objective is to understand how momentum and heat (or buoyancy) are redistributed by turbulence in a setting where mixing is suppressed near solid boundaries and enhanced in the interior.  
+This case is directly relevant to wall-bounded convection and atmospheric boundary layers.
+
+\noindent\textbf{Model Assumptions.} 
+The turbulence is modeled under the \emph{local equilibrium} approximation, where production balances dissipation, i.e. $P_b = \varepsilon$.  
+Buoyancy effects are incorporated via the Brunt–Väisälä frequency $N^2$, defined as
+\begin{equation}
+N^2 \;=\; \frac{g}{\theta_0}\,\frac{d\overline{\theta}}{dy},
+\qquad
+P_b \;=\; -\,\frac{\nu_t}{\mathrm{Pr}_t}\,N^2,
+\label{eq:pb-n2}
+\end{equation}
+where $\mathrm{Pr}_t$ is the turbulent Prandtl number, $\nu_t$ is the eddy viscosity, and $\theta$ denotes potential temperature.  
+The term $P_b>0$ corresponds to buoyant \emph{production} (unstable stratification, $N^2<0$), whereas $P_b<0$ indicates buoyant \emph{destruction} (stable stratification).
+
+\noindent\textbf{Mixing-Length Formulation.}
+To represent wall effects, we introduce a \emph{wall-aware mixing length} that vanishes at both plates and attains a maximum at mid-height:
+\begin{equation}
+\ell_m(y) \;=\; c_\ell\,H\,\sqrt{\frac{y}{H}\left(1-\frac{y}{H}\right)}, 
+\qquad c_\ell \in (0,1),
+\label{eq:lm-rb}
+\end{equation}
+with $c_\ell = 0.25$ used in this example.  
+This functional form ensures that turbulent eddies smoothly reduce to zero at the plates, consistent with DNS and laboratory observations.
+
+\noindent\textbf{Local-Equilibrium Kinetic Energy.}  
+Assuming $P_b=\varepsilon$, the turbulent kinetic energy profile follows:
+\begin{equation}
+k(y) \;=\; \frac{C_m}{C_\varepsilon}\,\frac{\ell_m^2}{\mathrm{Pr}_t}\,|N^2|,
+\label{eq:k-local}
+\end{equation}
+where $C_m$ and $C_\varepsilon$ are empirical constants.  
+This relationship links the buoyancy frequency directly to the local turbulence intensity through the available mixing length.
+
+\noindent\textbf{Eddy Viscosity and Turbulent Diffusivity.}  
+Momentum and scalar transport coefficients are then computed as
+\begin{equation}
+\nu_t(y) \;=\; C_m\,\ell_m\,\sqrt{k(y)}, 
+\qquad
+\kappa_t(y) \;=\; \frac{\nu_t(y)}{\mathrm{Pr}_t},
+\label{eq:eddy-visc}
+\end{equation}
+representing the turbulent analogs of molecular viscosity and diffusivity.
+
+\noindent\textbf{Budget Terms.}  
+For diagnostic interpretation, the following local quantities are evaluated:
+\begin{equation}
+P_b(y) = -\,\frac{\nu_t\,N^2}{\mathrm{Pr}_t},
+\qquad
+\varepsilon(y) = C_\varepsilon\,\frac{k^{3/2}}{\ell_m},
+\qquad
+\mathcal{P}_\vartheta(y) = \kappa_t\,\left(\frac{d\overline{T}}{dy}\right)^2,
+\label{eq:budget-terms}
+\end{equation}
+where $\mathcal{P}_\vartheta$ denotes the scalar-variance (temperature) production term.  
+These quantities describe the balance between buoyant forcing, turbulent dissipation, and scalar transport.
+
+\noindent\textbf{Solution Method.}  
+The computational workflow implemented in the companion Python notebook (\texttt{Chapter3CompanionPrinciplesofTurbulence.ipynb}) follows:
+\begin{enumerate}
+  \item Define the wall-normal coordinate $y/H\in[0,1]$ and compute $\ell_m(y)$ from \eqref{eq:lm-rb}.
+  \item Evaluate $k(y)$ using \eqref{eq:k-local}, assuming known constants $C_m$, $C_\varepsilon$, and $\mathrm{Pr}_t$.
+  \item Compute $\nu_t$ and $\kappa_t$ via \eqref{eq:eddy-visc}.
+  \item Derive $P_b(y)$, $\varepsilon(y)$, and $\mathcal{P}_\vartheta(y)$ from \eqref{eq:budget-terms}.
+  \item Visualize the wall-normal distributions of $\ell_m$, $k$, and the budget terms.
+\end{enumerate}
+
+\noindent\textbf{Expected Results.}
+\begin{itemize}
+  \item The mixing length $\ell_m$ exhibits a symmetric parabolic shape with zeros at the plates and a maximum at $y/H=0.5$ (Figure~\ref{fig:lm-profile}).
+  \item The local-equilibrium kinetic energy $k(y)$ peaks in the interior and diminishes near the walls, mirroring $\ell_m$.
+  \item The buoyant production $P_b$ is positive for unstable stratification ($N^2<0$) and decreases toward the walls, while $\varepsilon(y)$ balances $P_b(y)$ under local equilibrium (Figure~\ref{fig:budget-balance}).
+  \item The scalar-variance production $\mathcal{P}_\vartheta(y)$ follows the shape of $\kappa_t$, highlighting enhanced temperature fluctuation activity away from boundaries (Figure~\ref{fig:scalar-production}).
+\end{itemize}
+
+\noindent\textbf{Physical Interpretation.}
+This wall-aware closure captures the interplay between buoyancy and shear in a vertically confined domain.  
+It provides a compact analytical framework that transitions smoothly between diffusive near-wall behavior and convective interior dynamics, making it suitable for atmospheric mixed layers, Rayleigh–Bénard convection, and other thermally stratified wall-bounded flows.
+-----------
+\section{Companion Notebook: Chapter 4}
+\label{sec:ch4-notebook}
+
+The companion Jupyter notebook (\texttt{Chapter4CompanionPrinciplesofTurbulence.ipynb}) provides a computational supplement to Chapter~4, bridging the theoretical derivations of the Reynolds-averaged equations, turbulent kinetic energy budgets, and mixing-length approximations with practical numerical examples. Each section is designed to allow readers to interact with the fundamental equations, visualize turbulent transport terms, and develop an intuitive understanding of model assumptions and closures.
+
+\subsection*{Organization of the Notebook}
+The notebook is organized to follow the same sequence as the textbook:
+\begin{enumerate}
+  \item \textbf{Reynolds Decomposition and Averaging.}  
+  Demonstrates how instantaneous velocity and scalar fields are decomposed into mean and fluctuating components, and how ensemble averages are computed numerically.
+  \item \textbf{RANS Momentum Equation.}  
+  Illustrates the term-by-term contributions in the Reynolds-averaged momentum equation for a steady, one-dimensional wall-normal channel. Numerical differentiation of synthetic mean fields is used to identify viscous, pressure, and Reynolds stress gradients.
+  \item \textbf{Turbulent Kinetic Energy (TKE) Equation.}  
+  Evaluates the single-point form of the TKE equation, emphasizing the balance among production, dissipation, and transport. Students compute production terms using modeled Reynolds stresses and mean velocity gradients.
+  \item \textbf{Mixing-Length Model (Van Driest Damping).}  
+  Implements Prandtl’s mixing-length hypothesis and the Van Driest damping function to evaluate near-wall eddy viscosity and production terms, with visual comparisons against undamped models.
+  \item \textbf{Datasets and Utility Files.}  
+  Introduces the datasets and external utility modules used in the computations, including synthetic, grid-based, and isotropic turbulent fields.
+  \item \textbf{Worked Examples.}  
+  A series of guided numerical exercises (NB~4.1–4.5) reinforce the theoretical development by computing mean gradients, stresses, and fluxes using the provided data.
+  \item \textbf{Buoyancy-Generated Turbulence.}  
+  Applies the mixing-length framework to temperature-driven flows under unstable, neutral, and stable stratification using the Boussinesq approximation. The section concludes with comparisons of heat flux and buoyancy production across regimes.
+\end{enumerate}
+
+\subsection*{Description of Datasets}
+Three compact datasets are used for demonstration and validation:
+\begin{description}
+  \item[Synthetic Channel Dataset.]  
+  A parameterized dataset containing analytic mean velocity and scalar profiles with prescribed gradients. It provides a noise-free environment to verify sign conventions and the relative magnitude of modeled terms.
+  \item[Grid (HIT-style) Dataset.]  
+  A spatially sampled set of fluctuating velocity and scalar components representing homogeneous isotropic turbulence. This dataset enables estimation of Reynolds stresses, TKE, and scalar fluxes over an idealized uniform domain.
+  \item[Isotropic Snapshot.]  
+  A reduced dataset used to test isotropy and sampling effects. It serves as a compact example for computing normal-stress ratios and assessing statistical convergence in small ensembles.
+\end{description}
+
+All datasets are accessed programmatically through short utility scripts. The utility modules (e.g., \texttt{chapter4\_util.py} and \texttt{ch4\_buoyancy\_examples.py}) handle data loading, computation of mean gradients, eddy viscosity, turbulent heat fluxes, and plotting routines.
+
+\subsection*{Structure of Worked Examples}
+Each example in the notebook corresponds to a subtopic introduced in the main text:
+\begin{description}
+  \item[Example NB~4.1 — RANS Momentum Terms.]  
+  Evaluates the momentum balance for a one-dimensional synthetic channel and verifies the equivalence between pressure gradients, viscous diffusion, and Reynolds stress divergence.
+  \item[Example NB~4.2 — Mixing-Length and Production.]  
+  Compares standard and Van Driest–damped mixing-length models, quantifying their effect on eddy viscosity and local TKE production.
+  \item[Example NB~4.3 — Grid (HIT-style) Dataset.]  
+  Computes Reynolds stresses and TKE from the grid dataset, verifies isotropy in the core region, and relates the results to theoretical scaling laws.
+  \item[Example NB~4.4 — HIT Dataset: Isotropy Check.]  
+  Repeats the stress and TKE computation on a smaller isotropic snapshot to explore the impact of sample size on isotropy ratios and uncertainty.
+  \item[Example NB~4.5 — Buoyancy-Generated Turbulence.]  
+  Constructs unstable, neutral, and stable stratified profiles, evaluates thermal eddy diffusivity ($K_h$), turbulent heat flux ($\overline{w'\theta'}$), and the buoyancy term in the TKE equation ($G_b$). The section emphasizes the physical interpretation of sign changes across stability regimes.
+\end{description}
+
+\subsection*{Student Activities and Interpretation}
+Each worked example concludes with reflection prompts encouraging interpretation of numerical trends. Students are asked to:
+\begin{itemize}
+  \item Relate the magnitude and sign of modeled fluxes to the mean gradients.
+  \item Assess where simplified models (e.g., constant $\Pr_t$) deviate from physical expectations.
+  \item Compare isotropy ratios with theoretical limits.
+  \item Interpret buoyancy effects on the balance between production and dissipation.
+\end{itemize}
+This structure ensures that the notebook reinforces conceptual understanding rather than reproducing formulaic computations.
+
+\subsection*{Homework and Extensions}
+The final section provides short computational exercises aligned with the textbook’s homework problems:
+\begin{enumerate}
+  \item Evaluate the eddy diffusivity and buoyancy term for prescribed mean gradients and discuss sign consistency.
+  \item Perform a parametric sweep on $\Pr_t$ to examine sensitivity of $K_h$ and $G_b$.
+  \item Implement a capped mixing length ($l_{\max}$) and quantify its influence on near-wall and outer-layer behavior.
+  \item Estimate TKE and isotropy ratios from the reduced dataset and discuss statistical convergence.
+\end{enumerate}
+
+---
+
+\section{Companion Notebook: Chapter 5 (Favre Averaging)}
+\label{sec:ch5-notebook}
+
+The companion Jupyter notebook (\texttt{Chapter5CompanionPrinciplesofTurbulence.ipynb}) provides a computational supplement to Chapter~5. It links the concepts of Favre (density–weighted) averaging and compressible turbulence with reproducible numerical demonstrations. The notebook is designed to let readers inspect definitions, compute statistics from synthetic and small research-style datasets, and compare Favre quantities with their Reynolds counterparts in controlled settings.
+
+\subsection*{Organization and Flow}
+The notebook follows the chapter sequence:
+\begin{enumerate}
+  \item \textbf{Favre Decomposition and Averages.} Practical demonstration of density–weighted means and fluctuations, with contrasts against Reynolds averages on controlled synthetic data.
+  \item \textbf{Compressible RANS (Continuity, Momentum, Energy).} Term-by-term interpretation pointers (no derivations repeated) and how the notebook computes the relevant averaged quantities from data.
+  \item \textbf{Favre Stresses, Heat Fluxes, and Scalar Transport.} How the notebook estimates these quantities from provided fields and compares them with Reynolds-based estimates where meaningful.
+  \item \textbf{Datasets and Utility Modules.} Description of datasets and the helper code used to load and process them.
+  \item \textbf{Worked Examples (NB~5.x).} Guided activities that compute and interpret density–weighted statistics, TKE, and fluxes under variable-density conditions.
+  \item \textbf{Homework and Extensions.} Short computational prompts aligning with the chapter’s end-of-section problems.
+\end{enumerate}
+
+\section{Datasets and Utilities}
+\label{sec:ch5-datasets}
+The following compact datasets are used. Each is intentionally small enough for rapid experimentation while capturing the essential behaviors needed for comparison studies.
+
+\begin{description}
+  \item[Compressible Synthetic Field.] A parameterized, low-noise dataset with prescribed density and velocity fluctuations to highlight how Favre means differ from Reynolds means as density variance and correlation with velocity energy are varied.
+  \item[Variable-Density (Small) Dataset.] A sampled set with modest density fluctuations and co-located velocity/scalar components; suitable for computing Favre stresses and heat fluxes, and for contrasting with Reynolds-based analogues.
+  \item[Isotropic Compressible Simulation (Monte Carlo).] A generated ensemble of velocity components with controllable density variance and tunable correlation between density and instantaneous velocity energy; used to compare Reynolds vs Favre TKE.
+\end{description}
+
+\noindent\textbf{Utility Modules.} Short helper scripts provide functions for density-weighted means, fluctuations, Favre stresses/fluxes, basic plotting, and export of tables/figures. Typical usage includes: loading a dataset; computing means and fluctuations; forming Favre statistics; visualizing distributions and comparing to Reynolds-based quantities.
+
+\section{Worked Examples (Notebook-Aligned)}
+\label{sec:ch5-worked-examples}
+Each example is designed to be self-contained, with brief prompts that connect the computation to the concepts in the main text.
+
+\begin{description}
+  \item[NB~5.1 Synthetic Compressible Field — Favre vs Reynolds Means.] 
+  Compute $\tilde{u}$ (density–weighted mean) and $\bar{u}$ (Reynolds mean) as density variance and density–velocity correlation are dialed up or down. Visualize the difference and discuss when they coincide approximately.
+  \item[NB~5.2 Reynolds vs Favre TKE — Isotropic Compressible Simulation.]
+  Generate an isotropic ensemble with adjustable density fluctuations and correlation to instantaneous kinetic energy. Compare the two TKE measures and report the ratio across settings, with comments on sensitivity.
+  \item[NB~5.3 Variable-Density Jet/Plume — Fluxes and TKE Balance.]
+  For a synthetic or small sampled jet/plume, compute Favre heat/scalar fluxes, production terms, and diagnostic TKE balance components along a centerline or selected sections. Summarize observed trends with height or radius.
+\end{description}
+
+\section{Student Activities and Interpretation}
+\label{sec:ch5-activities}
+Each worked example includes short prompts to guide interpretation:
+\begin{itemize}
+  \item Identify conditions under which density–weighted means approximate Reynolds means.
+  \item Explain how density variance and $\rho$–$q^2$ correlation influence Favre stresses, fluxes, and TKE.
+  \item Assess the sensitivity of modeled transport to choices of \textit{Pr}\textsubscript{t} and any length-scale caps.
+  \item Describe sampling effects (ensemble size, noise) on the robustness of Favre vs Reynolds comparisons.
+\end{itemize}
+
+\section{Homework and Extensions}
+\label{sec:ch5-homework}
+\begin{enumerate}
+  \item Using the synthetic compressible field, tabulate $\tilde{u}$ and $\bar{u}$ as density variance increases for fixed $\rho$–$q^2$ correlation. Comment on when the two means become practically indistinguishable.
+  \item On the variable-density dataset, compute Favre and Reynolds TKE, report their ratio for several regions, and discuss which features of the data most strongly affect the difference.
+  \item Repeat a flux calculation with constant and variable \textit{Pr}\textsubscript{t}; summarize how the choice alters the inferred heat/scalar transport and any downstream diagnostic terms.
+  \item For the isotropic simulation, sweep both density variance and $\rho$–$q^2$ correlation; plot the ratio of Favre to Reynolds TKE and briefly interpret the observed trends.
+\end{enumerate}
+
+\section{Python Notebook Companion: chapter 6 Statistical Theory of Turbulence}
+
+The accompanying Jupyter notebook (\texttt{Chapter6\_Companion\_PrinciplesofTurbulence.ipynb}) serves as an interactive extension of the material developed in this chapter.  
+It provides computational demonstrations that mirror the theoretical flow of the text:
+from random processes and probability distributions to the concepts of stationarity, ergodicity, and moment-based characterization of turbulence.
+
+The notebook begins by contrasting deterministic and stochastic representations of motion, illustrating the transition from purely predictive systems to those governed by probabilistic variability.  
+Canonical stochastic processes—including white noise, the Ornstein–Uhlenbeck (OU) process, Gaussian and Poisson signals, and random walks—are simulated to visualize memory, correlation, and statistical equilibrium.  
+Each process is linked to the theoretical framework presented in Section 6.1–6.2: the OU model embodies a stationary Markov process with exponential decay of correlation, while the Poisson and random walk realizations illustrate discrete and cumulative randomness.
+
+Subsequent sections compute empirical probability density functions (PDFs) from synthetic or measured data.  
+These exercises operationalize the theoretical definition of \( p(x) \) from Section 6.3, showing how normalization and histogram discretization approximate continuous distributions.  
+The statistical moments—mean, variance, skewness, and kurtosis—introduced analytically in Section 6.4 are estimated numerically from sample data to demonstrate their sensitivity to asymmetry and intermittency, both key features of turbulent fluctuations.
+
+An interactive comparison of normal, gamma, and skew-normal distributions (Example NB 6.4) enables students to explore the deformation of the PDF and its corresponding moments as parameters vary.  
+This computational activity directly reinforces the discussion of distributional modeling of turbulence statistics.  
+Similarly, the gamma-fit procedure (Example NB 6.7) connects the method of moments to empirical modeling of dissipation-like variables, illustrating how observed positive-valued turbulence quantities often deviate from Gaussian behavior.
+
+Sections 6.6–6.7 provide interactive demonstrations of \emph{stationarity} and \emph{ergodicity}.  
+Here, the temporal evolution of the mean and variance is visualized for stationary and non-stationary processes, emphasizing the physical meaning of these assumptions in statistical turbulence theory.  
+The ergodicity demonstration compares ensemble-averaged and time-averaged quantities, showing numerically that, for stationary ergodic systems, both approaches yield equivalent statistics.  
+These exercises connect the theoretical framework of Section 6.6 to tangible data behavior.
+
+Finally, the notebook concludes with a set of structured \textbf{homework exercises} designed to reinforce computational intuition.  
+Students are encouraged to reproduce the core analyses—varying parameters, testing stationarity, fitting PDFs—and to interpret the physical meaning of statistical parameters within the context of turbulent flows.
+
+This pedagogical sequence—\textit{theory → definition → controlled simulation → interactive exploration → interpretation}—parallels the didactic flow of the printed text.  
+The notebook thus functions as a self-contained laboratory for statistical turbulence, transforming abstract definitions into quantitative, reproducible analyses.
+
+\section{Computational Companion: Chapter 7: Two–Point Correlation and Energy Spectrum}
+\label{sec:nb_two_point_correlation}
+
+This Jupyter notebook serves as the computational companion to Chapter 7, 
+\emph{Two–Point Correlation and Energy Spectrum}. 
+It provides an interactive and visual demonstration of the concepts introduced in the text, 
+mirroring the logical flow of the theoretical development:
+\begin{enumerate}
+  \item Definition and physical interpretation of the two–point correlation tensor.
+  \item Simplifications for homogeneous and isotropic turbulence.
+  \item Taylor’s frozen–turbulence hypothesis and its use in time–series analysis.
+  \item The relationship between correlation, energy spectrum, and structure functions.
+  \item Practical computation using synthetic turbulent data.
+\end{enumerate}
+
+The notebook proceeds in the same pedagogical sequence used in the chapter:
+\vspace{0.25em}
+\begin{quote}
+  \textit{Definition} $\rightarrow$ \textit{Theory} $\rightarrow$ \textit{Concept} $\rightarrow$ \textit{Example} $\rightarrow$ \textit{Interpretation.}
+\end{quote}
+
+Each example is denoted in the notebook as \textbf{Example NB 7.x}, corresponding directly 
+to the analytical development in the text (e.g., \S 7.2 for the longitudinal correlation function, 
+\S 7.3 for the energy spectrum, and \S 7.4 for the second–order structure function).
+
+---
+
+\subsection{Notebook Layout and Interactivity}
+
+The notebook begins with an overview of the statistical quantities defined in the chapter.
+Synthetic one–dimensional velocity fields are generated to emulate 
+homogeneous turbulence using exponential filtering of white noise.  
+Interactive sliders allow students to vary grid resolution, correlation length, 
+and standard deviation of the synthetic field, observing how these changes alter the spatial coherence.
+
+The structure is organized as follows:
+
+\begin{enumerate}
+  \item \textbf{Section 7.1 — Definition of Two–Point Correlation.}  
+        Introduction of the correlation matrix and its reduction to the scalar
+        longitudinal correlation for homogeneous, isotropic fields.  
+        The notebook demonstrates this numerically by computing 
+        the normalized correlation function $\rho_{uu}(r)$
+        from synthetic velocity data.
+  \item \textbf{Section 7.2 — Taylor’s Hypothesis and Autocorrelation.}  
+        Students visualize how a temporal autocorrelation function 
+        maps to a spatial correlation through $r = U_\infty \tau$.  
+        Interactive parameters for the mean velocity $U_\infty$ and correlation time 
+        illustrate the ``frozen–turbulence'' concept.
+  \item \textbf{Section 7.3 — Energy Spectrum.}  
+        The discrete Fourier transform of the correlation function is used 
+        to obtain the one–dimensional energy spectrum $E(k)$.  
+        Students explore the shape of $E(k)$, noting the energy–containing, 
+        inertial, and dissipative ranges.
+  \item \textbf{Section 7.4 — Second–Order Structure Function.}  
+        The notebook computes $D_{LL}(r)$ from the same data 
+        and demonstrates the asymptotic scaling $D_{LL}\!\sim r^2$ 
+        (viscous subrange) and $D_{LL}\!\sim r^{2/3}$ (inertial subrange).  
+        The link between $D_{LL}(r)$ and $E(k)$ is verified numerically.
+  \item \textbf{Section 7.5 — Integral and Microscale Quantities.}  
+        Interactive routines estimate the integral length scale $L$ 
+        (area under $\rho_{uu}(r)$) and the Taylor microscale $\lambda$ 
+        (local curvature near $r=0$).  
+        Sliders allow users to adjust the synthetic correlation length and resolution 
+        and immediately observe how these scales respond.
+\end{enumerate}
+
+
+
+\subsection{Interpretation of Notebook Results}
+
+The numerical experiments reinforce key ideas from the chapter:
+
+\begin{itemize}
+  \item Increasing the prescribed correlation length in the synthetic field
+        broadens the correlation function and shifts the energy spectrum toward smaller wavenumbers.
+  \item The integral scale \( L \) reflects the extent of correlated motion and 
+        corresponds to the low–wavenumber energy content.
+  \item The Taylor microscale \( \lambda \) identifies the crossover between 
+        inertial and dissipative dynamics, highlighting the curvature of \( \rho_{uu}(r) \) near \( r = 0 \).
+  \item The structure function \( D_{LL}(r) \) emphasizes velocity increments across scales, 
+        while \( E(k) \) decomposes kinetic energy in spectral space.  
+        Both describe the same physics—the cascade of turbulent kinetic energy—viewed from complementary perspectives.
+\end{itemize}
+
+---
+
+\subsection{Homework and Exploration Problems}
+
+The following exercises are designed to reinforce the concepts demonstrated in the notebook.
+
+\begin{enumerate}[label=\textbf{HW 7.\arabic*}]
+  \item \textbf{Integral Length Scale from Experimental Data.}  
+        Load a measured hot–wire velocity signal \( u(t) \) 
+        and compute the integral length scale \( L \) 
+        using Taylor’s hypothesis \( r = U_\infty \tau \).  
+        Compare your numerical value to that predicted 
+        from the correlation decay length observed in the notebook.
+  \item \textbf{Taylor Microscale Estimation.}  
+        Fit a quadratic function to the normalized correlation 
+        \( \rho_{uu}(r) \) near \( r=0 \) for your synthetic or experimental data, 
+        and estimate \( \lambda \).  
+        Discuss how \( \lambda \) changes when the correlation time scale or mean velocity is varied.
+  \item \textbf{Spectral Slope Validation.}  
+        From the computed spectrum \( E(k) \), 
+        estimate the inertial–range slope in log–log coordinates.  
+        Compare it to the theoretical \( -5/3 \) value and comment on any deviations.
+  \item \textbf{Structure Function Scaling.}  
+        Use the second–order longitudinal structure function 
+        to estimate the local slope \( \frac{d\log D_{LL}}{d\log r} \) 
+        as a function of \( r \).  
+        Identify the region where \( D_{LL}\!\sim r^{2/3} \) holds.
+  \item \textbf{Effect of Filtering.}  
+        Modify the filtering kernel in the field generator 
+        to a Gaussian or compact–support shape 
+        and compare the resulting correlation and spectrum 
+        to those obtained using the exponential kernel.
+\end{enumerate}
+
+---
+
+\subsection{Reproducibility Notes}
+
+All random fields in the notebook are seeded for deterministic output.  
+Students may change the random seed to generate statistically equivalent realizations, 
+illustrating ensemble variability while preserving the same correlation statistics.  
+The computation of spectra, correlation, and structure functions 
+is fully vectorized to allow exploration of resolution and domain effects.
+
+---
+
+\subsection{Pedagogical Integration}
+
+This notebook transforms abstract statistical quantities 
+into tangible visualizations.  
+By coupling interactive numerical experiments with theoretical definitions, 
+students gain intuition for:
+\begin{itemize}
+  \item how correlation and spectrum contain equivalent information in different domains,
+  \item how integral and Taylor scales emerge from the shape of the correlation curve,
+  \item and how synthetic data can approximate homogeneous turbulence. 
+\end{itemize}
+
+When used in a classroom or research setting, 
+the notebook provides a bridge between mathematical formalism 
+and experimental data interpretation—exactly the goal of this chapter.
+
+\Section{Companion Notebook Chaoter 8}
+\noindent
+The \textbf{companion Python notebook} is closely aligned with the theoretical developments in this chapter. Using either synthetic or experimental velocity signals, it numerically evaluates:
+
+\begin{itemize}
+  \item the one-dimensional energy spectrum to identify inertial and dissipative ranges,
+  \item the second- and third-order structure functions to test K41 scaling predictions,
+  \item the two-point velocity correlation function $F(r)$ and its connection to $S_2(r)$,
+  \item the Kármán–Howarth energy balance and its residual form to assess the validity of inertial transfer.
+\end{itemize}
+
+This computational analysis reinforces the central ideas of scale-by-scale energy dynamics and provides hands-on validation of theoretical results.
+
+\section{Chapter 10 Companion Python Notebook}
+
+This chapter is accompanied by two Python notebooks. The first notebook uses
+\emph{synthetic data} generated to illustrate the scaling concepts and to allow the
+reader to verify intermediate steps (e.g., inner/outer normalization, log-law fits,
+and basic budget manipulations) in a controlled setting. The second notebook performs
+post-processing of the \emph{DNS database} used in this chapter and reproduces the
+primary figures from the mean, RMS/TKE, shear-stress, and TKE-budget statistics. In
+combination, the synthetic notebook builds intuition for the underlying theory, while
+the DNS notebook serves as a ``virtual wind tunnel'' that enables readers to connect
+the derived equations directly to high-fidelity turbulence mechanisms resolved by DNS.
+
+chapter \ref{ch:channelsmooth} is accompanied by a Python notebook designed to complement the
+theoretical development with hands-on computational exploration. The notebook
+provides synthetic and illustrative datasets that allow readers to visualize
+mean velocity profiles, stress balances, and scaling behavior in turbulent
+channel flow using the exact relations derived in this chapter. Its primary
+purpose is pedagogical: to reinforce physical interpretation, clarify inner and
+outer scaling concepts, and demonstrate how nondimensionalization collapses
+turbulent statistics across wall regions.
+
+The notebook emphasizes the mean momentum balance and total shear stress, which can be represented
+exactly even with simplified data. At the same time, it intentionally highlights
+the limitations of kinematically prescribed or synthetic turbulence, showing
+that higher-order quantities—such as turbulent transport and dissipation—require
+fully resolved flow fields or advanced modeling to be represented faithfully.
+The companion notebook is therefore not a substitute for DNS or experimental
+data, but a guided computational framework that bridges theory and practice,
+encouraging readers to interrogate assumptions, verify scalings, and build
+intuition before engaging with high-fidelity simulations or measurements.
